@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northstar | Commerce Intelligence</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --ink: #17243a;
+      --muted: #748198;
+      --line: #e8edf4;
+      --paper: #f4f6fa;
+      --white: #fff;
+      --navy: #172b4d;
+      --blue: #4778e8;
+      --teal: #18a999;
+      --green: #15966a;
+      --red: #df6470;
+      --amber: #dc9a37;
+      --shadow: 0 8px 26px rgba(27, 46, 77, .055);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, select { font: inherit; }
+    .shell { display: flex; min-height: 100vh; }
+    aside {
+      width: 238px; flex: 0 0 238px; background: var(--navy); color: #d7e0ef;
+      display: flex; flex-direction: column; padding: 24px 15px; gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 37px; height: 37px; border-radius: 12px;
+      color: white; font-weight: 800; background: linear-gradient(140deg, #5f8cff, #22bea4);
+    }
+    .brand-name { color: #fff; font-size: 15px; font-weight: 750; letter-spacing: -.3px; }
+    .brand-caption { margin-top: 2px; color: #95a8c5; font-size: 10px; letter-spacing: 1.25px; text-transform: uppercase; }
+    .nav-label { padding: 0 11px; color: #8295b1; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; margin-top: -14px; }
+    .nav button {
+      width: 100%; padding: 11px 12px; display: flex; align-items: center; gap: 11px;
+      border: 0; border-radius: 9px; color: #b7c5d9; background: transparent; cursor: pointer; text-align: left;
+      font-size: 12px; font-weight: 550; transition: .18s ease;
+    }
+    .nav button:hover, .nav button.active { background: #263d61; color: #fff; }
+    .nav-icon { width: 18px; text-align: center; color: #89a9e9; font-size: 15px; }
+    .side-note { margin-top: auto; padding: 14px; border: 1px solid #344969; border-radius: 12px; color: #aab9ce; font-size: 10px; line-height: 1.6; }
+    .side-note strong { display: block; color: #fff; font-size: 11px; margin-bottom: 4px; }
+    main { min-width: 0; flex: 1; padding: 27px 34px 32px; }
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 21px; }
+    .eyebrow { color: var(--blue); font-size: 10px; font-weight: 750; letter-spacing: 1.45px; text-transform: uppercase; }
+    h1 { margin: 5px 0 5px; color: var(--ink); font-size: clamp(22px, 2.4vw, 29px); letter-spacing: -.8px; line-height: 1.15; }
+    .subtitle { color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .date-chip, .avatar { border: 1px solid var(--line); background: var(--white); border-radius: 9px; }
+    .date-chip { padding: 9px 12px; color: #58667c; font-size: 11px; }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #456bd0; font-weight: 750; font-size: 11px; }
+    .filters {
+      display: grid; grid-template-columns: repeat(5, minmax(112px, 1fr)) auto; gap: 10px;
+      background: var(--white); border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px;
+      box-shadow: var(--shadow); margin-bottom: 15px;
+    }
+    .filter label { display: block; color: #98a2b3; font-size: 9px; font-weight: 750; letter-spacing: .9px; text-transform: uppercase; margin: 0 0 5px 2px; }
+    .filter select { width: 100%; border: 1px solid #edf0f5; border-radius: 7px; padding: 8px 9px; color: #40506a; background: #fbfcfe; outline: none; font-size: 11px; }
+    .filter select:focus { border-color: #9fb6f4; }
+    .reset {
+      align-self: end; border: 0; border-radius: 7px; padding: 9px 12px; color: #5571ad;
+      background: #f0f4fc; cursor: pointer; font-size: 10px; font-weight: 700;
+    }
+    .reset:hover { background: #e5ecfb; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 14px; }
+    .kpi, .panel { background: var(--white); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow); }
+    .kpi { padding: 15px 17px 14px; min-height: 110px; }
+    .kpi-head { display: flex; align-items: center; justify-content: space-between; color: #7d899d; font-size: 10px; font-weight: 650; }
+    .kpi-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: #edf3ff; color: var(--blue); font-size: 13px; }
+    .kpi-value { margin: 9px 0 4px; font-size: clamp(20px, 2.4vw, 26px); font-weight: 750; letter-spacing: -.6px; color: var(--ink); }
+    .kpi-foot { color: #8792a4; font-size: 9px; }
+    .delta { color: var(--green); font-weight: 700; }
+    .delta.negative { color: var(--red); }
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 14px; margin-bottom: 14px; }
+    .grid-bottom { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(250px, .75fr); gap: 14px; }
+    .panel { padding: 15px 16px 13px; min-width: 0; }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .panel-title { color: #27354b; font-size: 12px; font-weight: 730; }
+    .panel-subtitle { margin-top: 4px; color: #97a1b1; font-size: 9px; }
+    .panel-menu { color: #a3adbb; font-weight: 700; letter-spacing: 2px; }
+    .chart-box { position: relative; height: 220px; }
+    .chart-box.short { height: 188px; }
+    .chart-box.tall { height: 264px; }
+    .kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .risk-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(270px, .7fr); gap: 14px; margin-bottom: 14px; }
+    .risk-bottom { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .legend-note { display: flex; gap: 14px; align-items: center; color: #8390a3; font-size: 9px; }
+    .legend-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: var(--blue); }
+    .legend-dot.teal { background: var(--teal); }
+    .legend-dot.red { background: var(--red); }
+    .table-wrap { overflow-x: auto; margin-top: 9px; }
+    table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 10px; }
+    th { text-align: right; padding: 9px 10px; color: #8490a2; font-size: 9px; font-weight: 700; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { text-align: left; }
+    td { padding: 10px; text-align: right; border-bottom: 1px solid #f0f2f6; color: #56647a; }
+    tr:last-child td { border-bottom: 0; }
+    .product-name { display: flex; align-items: center; gap: 8px; color: #34425a; font-weight: 650; }
+    .product-mark { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; background: #edf3ff; color: #5980dc; }
+    .risk-badge { border-radius: 15px; padding: 4px 7px; background: #fff0ef; color: #cf5962; font-size: 9px; font-weight: 700; }
+    .risk-badge.good { background: #e9f8f2; color: #178866; }
+    .footnote { margin-top: 12px; color: #98a2b1; font-size: 9px; }
+    .mobile-nav { display: none; }
+    @media (max-width: 1060px) {
+      aside { width: 205px; flex-basis: 205px; }
+      main { padding: 23px 22px; }
+      .filters { grid-template-columns: repeat(3, minmax(100px, 1fr)) auto; }
+      .grid-main, .risk-grid { grid-template-columns: minmax(0, 1.4fr) minmax(235px, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      aside { display: none; }
+      main { padding: 20px 14px 80px; }
+      .topbar { align-items: flex-start; }
+      .top-actions .date-chip { display: none; }
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters .reset { grid-column: span 2; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .kpi { padding: 12px; min-height: 99px; }
+      .grid-main, .grid-bottom, .risk-grid { grid-template-columns: 1fr; }
+      .chart-box { height: 205px; }
+      .chart-box.tall { height: 235px; }
+      .mobile-nav {
+        position: fixed; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+        left: 12px; right: 12px; bottom: 11px; padding: 7px; border-radius: 13px;
+        background: #172b4d; box-shadow: 0 8px 25px #172b4d44;
+      }
+      .mobile-nav button { border: 0; border-radius: 8px; padding: 10px; background: transparent; color: #b7c5d9; font-size: 11px; }
+      .mobile-nav button.active { background: #2a436b; color: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div><div class="brand-name">northstar</div><div class="brand-caption">commerce intelligence</div></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Dashboard pages">
+        <button class="active" data-page="overview"><span class="nav-icon">▦</span> Sales overview</button>
+        <button data-page="risk"><span class="nav-icon">◈</span> Margin & returns</button>
+      </nav>
+      <div class="side-note"><strong>Portfolio preview</strong>Illustrative dashboard data for visual reference. The production Power BI model should use the validated SQL export.</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div>
+          <div class="eyebrow" id="pageEyebrow">Business performance</div>
+          <h1 id="pageTitle">Executive Sales &amp; Profit Overview</h1>
+          <div class="subtitle" id="pageSubtitle">A clear view of revenue momentum, profitability and customer mix.</div>
+        </div>
+        <div class="top-actions"><div class="date-chip">▣ &nbsp; Jan 2025 — Dec 2026</div><div class="avatar">DA</div></div>
+      </header>
+
+      <section class="filters" aria-label="Dashboard filters">
+        <div class="filter"><label for="yearFilter">Period</label><select id="yearFilter"><option value="all">All periods</option><option>2025</option><option>2026</option></select></div>
+        <div class="filter"><label for="regionFilter">Region</label><select id="regionFilter"><option value="all">All regions</option></select></div>
+        <div class="filter"><label for="segmentFilter">Customer segment</label><select id="segmentFilter"><option value="all">All segments</option></select></div>
+        <div class="filter"><label for="categoryFilter">Category</label><select id="categoryFilter"><option value="all">All categories</option></select></div>
+        <div class="filter"><label for="statusFilter">Order status</label><select id="statusFilter"><option value="all">All statuses</option></select></div>
+        <button class="reset" id="resetFilters">↻ &nbsp; Reset</button>
+      </section>
+
+      <section class="page active" id="overview">
+        <div class="kpis">
+          <article class="kpi"><div class="kpi-head">Total Revenue <span class="kpi-icon">$</span></div><div class="kpi-value" id="revenueKpi">—</div><div class="kpi-foot"><span class="delta" id="revenueDelta">—</span> vs previous month</div></article>
+          <article class="kpi"><div class="kpi-head">Net Profit <span class="kpi-icon">↗</span></div><div class="kpi-value" id="profitKpi">—</div><div class="kpi-foot">After estimated COGS &amp; shipping</div></article>
+          <article class="kpi"><div class="kpi-head">Profit Margin <span class="kpi-icon">◉</span></div><div class="kpi-value" id="marginKpi">—</div><div class="kpi-foot">Net profit / total revenue</div></article>
+          <article class="kpi"><div class="kpi-head">MoM Growth <span class="kpi-icon">⌁</span></div><div class="kpi-value" id="growthKpi">—</div><div class="kpi-foot">Revenue change vs previous month</div></article>
+        </div>
+        <div class="grid-main">
+          <article class="panel">
+            <div class="panel-head"><div><div class="panel-title">Revenue &amp; profit trend</div><div class="panel-subtitle">Monthly performance over selected period</div></div><div class="panel-menu">···</div></div>
+            <div class="chart-box"><canvas id="trendChart" aria-label="Monthly revenue and profit chart"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><div class="panel-title">Revenue by region</div><div class="panel-subtitle">Regional sales contribution</div></div><div class="panel-menu">···</div></div>
+            <div class="chart-box"><canvas id="regionChart" aria-label="Revenue by region chart"></canvas></div>
+          </article>
+        </div>
+        <div class="grid-bottom">
+          <article class="panel">
+            <div class="panel-head"><div><div class="panel-title">Category revenue mix</div><div class="panel-subtitle">Revenue by category and customer segment</div></div><div class="panel-menu">···</div></div>
+            <div class="chart-box short"><canvas id="categoryChart" aria-label="Revenue by category and segment chart"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><div class="panel-title">Order status mix</div><div class="panel-subtitle">Share of orders by fulfillment outcome</div></div><div class="panel-menu">···</div></div>
+            <div class="chart-box short"><canvas id="statusChart" aria-label="Order status chart"></canvas></div>
+          </article>
+        </div>
+        <div class="footnote">Demo values are illustrative. Revenue is recognized on completed orders; product costs are category-level estimates.</div>
+      </section>
+
+      <section class="page" id="risk">
+        <div class="kpis three">
+          <article class="kpi"><div class="kpi-head">Net Profit <span class="kpi-icon">↗</span></div><div class="kpi-value" id="riskProfitKpi">—</div><div class="kpi-foot">After estimated COGS &amp; shipping</div></article>
+          <article class="kpi"><div class="kpi-head">Profit Margin <span class="kpi-icon">◉</span></div><div class="kpi-value" id="riskMarginKpi">—</div><div class="kpi-foot">Net profit / total revenue</div></article>
+          <article class="kpi"><div class="kpi-head">Return Rate <span class="kpi-icon">↩</span></div><div class="kpi-value" id="returnKpi">—</div><div class="kpi-foot">Returned orders / all orders</div></article>
+        </div>
+        <div class="risk-grid">
+          <article class="panel">
+            <div class="panel-head"><div><div class="panel-title">Discount vs. profit margin</div><div class="panel-subtitle">Each bubble represents a sub-category · bubble size = completed orders</div></div><div class="panel-menu">···</div></div>
+            <div class="chart-box tall"><canvas id="scatterChart" aria-label="Discount and margin risk scatter chart"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><div class="panel-title">Return rate by region</div><div class="panel-subtitle">Returned orders as a share of all orders</div></div><div class="panel-menu">···</div></div>
+            <div class="chart-box tall"><canvas id="returnRegionChart" aria-label="Return rate by region chart"></canvas></div>
+          </article>
+        </div>
+        <div class="risk-bottom">
+          <article class="panel">
+            <div class="panel-head"><div><div class="panel-title">Product margin watchlist</div><div class="panel-subtitle">Sub-categories ordered by estimated profit margin</div></div><div class="legend-note"><span><i class="legend-dot red"></i>At risk</span><span><i class="legend-dot teal"></i>Healthy</span></div></div>
+            <div class="table-wrap">
+              <table><thead><tr><th>Sub-category</th><th>Revenue</th><th>Net profit</th><th>Margin</th><th>Avg. discount</th><th>Risk status</th></tr></thead><tbody id="riskTable"></tbody></table>
+            </div>
+            <div class="footnote">Returns create estimated cost exposure but no recognized revenue. Product costs are assumptions for demonstration.</div>
+          </article>
+        </div>
+      </section>
+      <nav class="mobile-nav" aria-label="Mobile dashboard pages"><button class="active" data-page="overview">▦ &nbsp; Sales overview</button><button data-page="risk">◈ &nbsp; Margin &amp; returns</button></nav>
+    </main>
+  </div>
+  <script>
+    // Small deterministic illustrative aggregate model; replace with SQL output for production.
+    const regions = ["North", "South", "East", "West", "Central"];
+    const segments = ["Consumer", "Corporate", "Small Business"];
+    const categories = ["Electronics", "Home & Kitchen", "Apparel", "Beauty", "Sports & Outdoors"];
+    const statuses = ["Completed", "Returned", "Cancelled"];
+    const subcategories = {
+      "Electronics": ["Audio", "Computers", "Accessories"],
+      "Home & Kitchen": ["Cookware", "Storage", "Decor"],
+      "Apparel": ["Footwear", "Outerwear", "Basics"],
+      "Beauty": ["Skincare", "Haircare", "Makeup"],
+      "Sports & Outdoors": ["Fitness", "Camping", "Cycling"]
+    };
+    const months = [];
+    for (let year = 2025; year <= 2026; year++) {
+      for (let month = 0; month < 12; month++) {
+        months.push(`${year}-${String(month + 1).padStart(2, "0")}`);
+      }
+    }
+    const categoryPrice = [245, 112, 78, 52, 136];
+    const categoryCostRate = [.62, .48, .42, .35, .50];
+    const categoryDiscount = [.14, .12, .17, .11, .16];
+    const statusProbability = { Completed: .86, Returned: .09, Cancelled: .05 };
+    const demoRows = [];
+    months.forEach((month, mi) => regions.forEach((region, ri) => categories.forEach((category, ci) => segments.forEach((segment, si) => {
+      const trend = 1 + mi * .012 + Math.sin(mi * .72 + ri) * .075;
+      const seasonal = 1 + ((mi % 12 === 10) ? .22 : (mi % 12 === 11) ? .31 : 0);
+      const segmentFactor = [1, .72, .53][si];
+      const regionFactor = [1.12, .91, 1.03, .96, .78][ri];
+      const base = Math.max(3, Math.round((18 + ((ri * 7 + ci * 11 + si * 5 + mi * 3) % 17)) * trend * seasonal * segmentFactor * regionFactor));
+      const avgDiscount = Math.min(.38, categoryDiscount[ci] + ((ri + ci * 2 + mi) % 6) * .018 + (si === 1 ? .025 : 0));
+      const unit = categoryPrice[ci] * (0.78 + ((ri * 13 + ci * 7 + mi * 3) % 46) / 100);
+      const quantity = 1 + ((mi + ri + ci) % 3) * .28;
+      const orders = {
+        Completed: Math.max(1, Math.round(base * statusProbability.Completed)),
+        Returned: Math.max(1, Math.round(base * statusProbability.Returned)),
+        Cancelled: Math.max(1, Math.round(base * statusProbability.Cancelled))
+      };
+      statuses.forEach(status => {
+        const n = orders[status];
+        const revenue = status === "Completed" ? n * unit * quantity * (1 - avgDiscount) : 0;
+        const cost = status === "Cancelled" ? 0 : n * (unit * quantity * categoryCostRate[ci] + 8.5);
+        demoRows.push({
+          month, region, category, segment, status, subcategory: subcategories[category][(mi + ri + si) % 3],
+          orders: n, revenue, cost, profit: revenue - cost, discount: avgDiscount,
+          margin: status === "Completed" ? (revenue - cost) / Math.max(revenue, 1) : 0
+        });
+      });
+    }))));
+
+    const filterIds = ["yearFilter", "regionFilter", "segmentFilter", "categoryFilter", "statusFilter"];
+    function populateFilter(id, values) {
+      const select = document.getElementById(id);
+      const first = select.options[0];
+      values.forEach(value => select.add(new Option(value, value)));
+      select.insertBefore(first, select.firstChild);
+    }
+    populateFilter("regionFilter", regions);
+    populateFilter("segmentFilter", segments);
+    populateFilter("categoryFilter", categories);
+    populateFilter("statusFilter", statuses);
+
+    const palette = ["#4778e8", "#18a999", "#e7a848", "#8c70d6", "#df6470"];
+    const chartDefaults = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: "#7b8799", usePointStyle: true, pointStyle: "circle", boxWidth: 7, boxHeight: 7, padding: 14, font: { size: 9 } } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#8d98a9", font: { size: 9 }, maxRotation: 0, autoSkip: true } },
+        y: { grid: { color: "#eff2f6" }, border: { display: false }, ticks: { color: "#8d98a9", font: { size: 9 } } }
+      }
+    };
+    const money = value => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+    const percent = value => `${(value * 100).toFixed(1)}%`;
+    const aggregate = (rows, key) => rows.reduce((acc, row) => {
+      const name = row[key];
+      if (!acc[name]) acc[name] = { revenue: 0, profit: 0, cost: 0, orders: 0, returned: 0, discountOrders: 0, completed: 0, segment: {} };
+      acc[name].revenue += row.revenue;
+      acc[name].profit += row.profit;
+      acc[name].cost += row.cost;
+      acc[name].orders += row.orders;
+      if (row.status === "Returned") acc[name].returned += row.orders;
+      if (row.status === "Completed") {
+        acc[name].completed += row.orders;
+        acc[name].discountOrders += row.discount * row.orders;
+      }
+      acc[name].segment[row.segment] = (acc[name].segment[row.segment] || 0) + row.revenue;
+      return acc;
+    }, {});
+    let charts = {};
+    function selectedRows(ignoreStatus = false) {
+      const values = Object.fromEntries(filterIds.map(id => [id, document.getElementById(id).value]));
+      return demoRows.filter(row =>
+        (values.yearFilter === "all" || row.month.startsWith(values.yearFilter)) &&
+        (values.regionFilter === "all" || row.region === values.regionFilter) &&
+        (values.segmentFilter === "all" || row.segment === values.segmentFilter) &&
+        (values.categoryFilter === "all" || row.category === values.categoryFilter) &&
+        (ignoreStatus || values.statusFilter === "all" || row.status === values.statusFilter)
+      );
+    }
+    function totals(rows) {
+      return rows.reduce((acc, row) => {
+        acc.revenue += row.revenue; acc.profit += row.profit; acc.orders += row.orders;
+        if (row.status === "Returned") acc.returned += row.orders;
+        return acc;
+      }, { revenue: 0, profit: 0, orders: 0, returned: 0 });
+    }
+    function setKpi(id, value) { document.getElementById(id).textContent = value; }
+    function render() {
+      const rows = selectedRows();
+      const allStatusesRows = selectedRows(true);
+      const all = totals(rows);
+      const statusTotals = totals(allStatusesRows);
+      const byMonth = aggregate(rows, "month");
+      const monthKeys = Object.keys(byMonth).sort();
+      const currentMonth = monthKeys[monthKeys.length - 1];
+      const previousMonth = monthKeys[monthKeys.length - 2];
+      const currentRevenue = byMonth[currentMonth]?.revenue || 0;
+      const previousRevenue = byMonth[previousMonth]?.revenue || 0;
+      const growth = previousRevenue ? currentRevenue / previousRevenue - 1 : 0;
+      const margin = all.revenue ? all.profit / all.revenue : 0;
+      const returnRate = statusTotals.orders ? statusTotals.returned / statusTotals.orders : 0;
+      setKpi("revenueKpi", money(all.revenue));
+      setKpi("profitKpi", money(all.profit));
+      setKpi("marginKpi", percent(margin));
+      setKpi("growthKpi", percent(growth));
+      setKpi("riskProfitKpi", money(all.profit));
+      setKpi("riskMarginKpi", percent(margin));
+      setKpi("returnKpi", percent(returnRate));
+      const delta = document.getElementById("revenueDelta");
+      delta.textContent = `${growth >= 0 ? "+" : ""}${percent(growth)}`;
+      delta.classList.toggle("negative", growth < 0);
+
+      const byRegion = aggregate(rows, "region");
+      const byRegionAllStatuses = aggregate(allStatusesRows, "region");
+      const byCategory = aggregate(rows, "category");
+      const byStatus = aggregate(rows, "status");
+      const chartRows = rows.filter(row => row.status === "Completed");
+      const byProduct = {};
+      chartRows.forEach(row => {
+        const key = row.subcategory;
+        if (!byProduct[key]) byProduct[key] = { revenue: 0, profit: 0, orders: 0, discount: 0 };
+        byProduct[key].revenue += row.revenue; byProduct[key].profit += row.profit;
+        byProduct[key].orders += row.orders; byProduct[key].discount += row.discount * row.orders;
+      });
+      const trendLabels = monthKeys.map(key => new Date(`${key}-01T00:00:00`).toLocaleDateString("en-US", { month: "short", year: "2-digit" }));
+      const definitions = {
+        trendChart: {
+          type: "bar",
+          data: { labels: trendLabels, datasets: [
+            { label: "Revenue", data: monthKeys.map(k => byMonth[k].revenue), backgroundColor: "#6d91ed", borderRadius: 4, maxBarThickness: 17, yAxisID: "y" },
+            { label: "Net profit", data: monthKeys.map(k => byMonth[k].profit), type: "line", borderColor: "#18a999", backgroundColor: "#18a999", borderWidth: 2, pointRadius: 2, tension: .35, yAxisID: "y" }
+          ] },
+          options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, legend: { ...chartDefaults.plugins.legend, position: "top", align: "end" } }, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => `$${Math.round(v / 1000)}k` } } } }
+        },
+        regionChart: {
+          type: "bar",
+          data: { labels: Object.keys(byRegion), datasets: [{ label: "Revenue", data: Object.values(byRegion).map(v => v.revenue), backgroundColor: palette[0], borderRadius: 5, maxBarThickness: 20 }] },
+          options: { ...chartDefaults, indexAxis: "y", plugins: { ...chartDefaults.plugins, legend: { display: false } }, scales: { x: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => `$${Math.round(v / 1000)}k` } }, y: chartDefaults.scales.x } }
+        },
+        categoryChart: {
+          type: "bar",
+          data: { labels: Object.keys(byCategory), datasets: segments.map((segment, i) => ({ label: segment, data: Object.keys(byCategory).map(c => byCategory[c].segment[segment] || 0), backgroundColor: palette[i], borderRadius: 3, maxBarThickness: 28 })) },
+          options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, legend: { ...chartDefaults.plugins.legend, position: "bottom" } }, scales: { ...chartDefaults.scales, x: { ...chartDefaults.scales.x, stacked: true }, y: { ...chartDefaults.scales.y, stacked: true, ticks: { ...chartDefaults.scales.y.ticks, callback: v => `$${Math.round(v / 1000)}k` } } } }
+        },
+        statusChart: {
+          type: "doughnut",
+          data: { labels: Object.keys(byStatus), datasets: [{ data: Object.values(byStatus).map(v => v.orders), backgroundColor: ["#18a999", "#df6470", "#e7a848"], borderWidth: 0, hoverOffset: 5 }] },
+          options: { responsive: true, maintainAspectRatio: false, cutout: "68%", plugins: { legend: { position: "bottom", labels: { color: "#7b8799", usePointStyle: true, pointStyle: "circle", boxWidth: 7, padding: 15, font: { size: 9 } } } } }
+        },
+        scatterChart: {
+          type: "scatter",
+          data: { datasets: Object.keys(byProduct).map((name, i) => {
+            const p = byProduct[name]; const avgDiscount = p.orders ? p.discount / p.orders : 0; const productMargin = p.revenue ? p.profit / p.revenue : 0;
+            return { label: name, data: [{ x: avgDiscount * 100, y: productMargin * 100, r: Math.max(5, Math.min(19, Math.sqrt(p.orders) * .42)) }], backgroundColor: palette[i % palette.length] + "bb", borderColor: palette[i % palette.length] };
+          }) },
+          options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, legend: { position: "bottom", labels: { ...chartDefaults.plugins.legend.labels, padding: 10 } } }, scales: { x: { ...chartDefaults.scales.x, title: { display: true, text: "Average discount", color: "#8d98a9", font: { size: 9 } }, ticks: { ...chartDefaults.scales.x.ticks, callback: v => `${v}%` } }, y: { ...chartDefaults.scales.y, title: { display: true, text: "Profit margin", color: "#8d98a9", font: { size: 9 } }, ticks: { ...chartDefaults.scales.y.ticks, callback: v => `${v}%` } } } }
+        },
+        returnRegionChart: {
+          type: "bar",
+          data: { labels: Object.keys(byRegionAllStatuses), datasets: [{ label: "Return rate", data: Object.values(byRegionAllStatuses).map(v => v.orders ? v.returned / v.orders * 100 : 0), backgroundColor: "#df6470", borderRadius: 5, maxBarThickness: 19 }] },
+          options: { ...chartDefaults, indexAxis: "y", plugins: { ...chartDefaults.plugins, legend: { display: false } }, scales: { x: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => `${v}%` } }, y: chartDefaults.scales.x } }
+        }
+      };
+      Object.entries(definitions).forEach(([id, config]) => {
+        if (charts[id]) { charts[id].data = config.data; charts[id].options = config.options; charts[id].update(); }
+        else charts[id] = new Chart(document.getElementById(id), config);
+      });
+
+      const bySubcategory = {};
+      chartRows.forEach(row => {
+        if (!bySubcategory[row.subcategory]) bySubcategory[row.subcategory] = { revenue: 0, profit: 0, discount: 0, orders: 0 };
+        const p = bySubcategory[row.subcategory];
+        p.revenue += row.revenue; p.profit += row.profit; p.discount += row.discount * row.orders; p.orders += row.orders;
+      });
+      document.getElementById("riskTable").innerHTML = Object.entries(bySubcategory)
+        .map(([name, v]) => ({ name, ...v, margin: v.revenue ? v.profit / v.revenue : 0, discountRate: v.orders ? v.discount / v.orders : 0 }))
+        .sort((a, b) => a.margin - b.margin).slice(0, 8)
+        .map(v => `<tr><td><span class="product-name"><span class="product-mark">◇</span>${v.name}</span></td><td>${money(v.revenue)}</td><td>${money(v.profit)}</td><td>${percent(v.margin)}</td><td>${percent(v.discountRate)}</td><td><span class="risk-badge ${v.margin >= .18 ? "good" : ""}">${v.margin >= .18 ? "Healthy" : "Review"}</span></td></tr>`).join("");
+    }
+    document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => {
+      const target = button.dataset.page;
+      document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === target));
+      document.querySelectorAll("[data-page]").forEach(item => item.classList.toggle("active", item.dataset.page === target));
+      const isRisk = target === "risk";
+      document.getElementById("pageEyebrow").textContent = isRisk ? "Product & returns" : "Business performance";
+      document.getElementById("pageTitle").innerHTML = isRisk ? "Product Margin &amp; Return Risk" : "Executive Sales &amp; Profit Overview";
+      document.getElementById("pageSubtitle").textContent = isRisk ? "Find discount pressure and return patterns that put margin at risk." : "A clear view of revenue momentum, profitability and customer mix.";
+      Object.values(charts).forEach(chart => chart.resize());
+    }));
+    filterIds.forEach(id => document.getElementById(id).addEventListener("change", render));
+    document.getElementById("resetFilters").addEventListener("click", () => {
+      filterIds.forEach(id => document.getElementById(id).selectedIndex = 0);
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
